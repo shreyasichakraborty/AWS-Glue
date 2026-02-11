@@ -1,0 +1,43 @@
+{
+  "name" : "demojob",
+  "jobMode" : "VISUAL",
+  "description" : "",
+  "role" : "arn:aws:iam::501187947212:role/GlueCrawlerAccessToS3",
+  "executionProperty" : {
+    "maxConcurrentRuns" : 1
+  },
+  "command" : {
+    "name" : "glueetl",
+    "scriptLocation" : "s3://aws-glue-assets-501187947212-ap-southeast-2/scripts/demojob.py",
+    "pythonVersion" : "3"
+  },
+  "defaultArguments" : {
+    "--enable-metrics" : "true",
+    "--enable-spark-ui" : "true",
+    "--spark-event-logs-path" : "s3://aws-glue-assets-501187947212-ap-southeast-2/sparkHistoryLogs/",
+    "--enable-job-insights" : "true",
+    "--enable-observability-metrics" : "true",
+    "--conf" : "spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog",
+    "--enable-glue-datacatalog" : "true",
+    "--job-bookmark-option" : "job-bookmark-enable",
+    "--datalake-formats" : "delta",
+    "--job-language" : "python",
+    "--TempDir" : "s3://aws-glue-assets-501187947212-ap-southeast-2/temporary/",
+    "--enable-auto-scaling" : "true"
+  },
+  "maxRetries" : 0,
+  "allocatedCapacity" : 10,
+  "timeout" : 480,
+  "maxCapacity" : 10.0,
+  "glueVersion" : "5.0",
+  "numberOfWorkers" : 10,
+  "workerType" : "G.1X",
+  "executionClass" : "STANDARD",
+  "codeGenConfigurationNodes" : "{\"node-1770803605198\":{\"ApplyMapping\":{\"Inputs\":[\"node-1770803460076\"],\"Mapping\":[{\"Dropped\":false,\"FromPath\":[\"order_id\"],\"FromType\":\"string\",\"ToKey\":\"order_id\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"order_date\"],\"FromType\":\"string\",\"ToKey\":\"order_date\",\"ToType\":\"date\"},{\"Dropped\":false,\"FromPath\":[\"customer_id\"],\"FromType\":\"string\",\"ToKey\":\"customer_id\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"customer_name\"],\"FromType\":\"string\",\"ToKey\":\"customer_name\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"product_id\"],\"FromType\":\"string\",\"ToKey\":\"product_id\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"product_name\"],\"FromType\":\"string\",\"ToKey\":\"product_name\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"category\"],\"FromType\":\"string\",\"ToKey\":\"category\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"region\"],\"FromType\":\"string\",\"ToKey\":\"region\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"quantity\"],\"FromType\":\"string\",\"ToKey\":\"quantity\",\"ToType\":\"int\"},{\"Dropped\":false,\"FromPath\":[\"unit_price\"],\"FromType\":\"string\",\"ToKey\":\"unit_price\",\"ToType\":\"double\"},{\"Dropped\":false,\"FromPath\":[\"total_amount\"],\"FromType\":\"string\",\"ToKey\":\"total_amount\",\"ToType\":\"double\"},{\"Dropped\":false,\"FromPath\":[\"payment_mode\"],\"FromType\":\"string\",\"ToKey\":\"payment_mode\",\"ToType\":\"string\"},{\"Dropped\":false,\"FromPath\":[\"discount_pct\"],\"FromType\":\"string\",\"ToKey\":\"discount_pct\",\"ToType\":\"double\"},{\"Dropped\":false,\"FromPath\":[\"order_status\"],\"FromType\":\"string\",\"ToKey\":\"order_status\",\"ToType\":\"string\"}],\"Name\":\"Change Schema\"}},\"node-1770803836346\":{\"SparkSQL\":{\"Inputs\":[\"node-1770803605198\"],\"Name\":\"SQL Query\",\"OutputSchemas\":[{\"Columns\":[{\"Name\":\"order_id\",\"Type\":\"string\"},{\"Name\":\"order_date\",\"Type\":\"date\"},{\"Name\":\"customer_id\",\"Type\":\"string\"},{\"Name\":\"customer_name\",\"Type\":\"string\"},{\"Name\":\"product_id\",\"Type\":\"string\"},{\"Name\":\"product_name\",\"Type\":\"string\"},{\"Name\":\"category\",\"Type\":\"string\"},{\"Name\":\"region\",\"Type\":\"string\"},{\"Name\":\"quantity\",\"Type\":\"int\"},{\"Name\":\"unit_price\",\"Type\":\"double\"},{\"Name\":\"total_amount\",\"Type\":\"double\"},{\"Name\":\"payment_mode\",\"Type\":\"string\"},{\"Name\":\"discount_pct\",\"Type\":\"double\"},{\"Name\":\"order_status\",\"Type\":\"string\"},{\"Name\":\"is_offline\",\"Type\":\"string\"},{\"Name\":\"purchase_value\",\"Type\":\"string\"}]}],\"SqlAliases\":[{\"Alias\":\"myDataSource\",\"From\":\"node-1770803605198\"}],\"SqlQuery\":\"select *,\\ncase when payment_mode='Cash' then 'Offline'\\nelse 'Online' end as is_offline,\\ncase when total_amount>50000 then 'High Value'\\nwhen total_amount between 25000 and 50000 then 'Mid Value'\\nelse 'Low Value' end as purchase_value\\nfrom myDataSource\"}},\"node-1770804472101\":{\"S3GlueParquetTarget\":{\"AutoDataQuality\":{\"EvaluationContext\":\"EvaluateDataQuality_node1770789428574\",\"IsEnabled\":true},\"Compression\":\"snappy\",\"Inputs\":[\"node-1770803836346\"],\"Name\":\"Sales Sink\",\"NumberTargetPartitions\":\"0\",\"PartitionKeys\":[[\"region\"],[\"category\"]],\"Path\":\"s3://s3-glue-021026/sink/\",\"SchemaChangePolicy\":{\"Database\":\"demo\",\"EnableUpdateCatalog\":true,\"Table\":\"sales_cleaned\",\"UpdateBehavior\":\"LOG\"}}},\"node-1770805121014\":{\"RenameField\":{\"Inputs\":[\"node-1770805111791\"],\"Name\":\"Rename Field\",\"SourcePath\":[\"sum(total_amount)\"],\"TargetPath\":[\"total_sales\"]}},\"node-1770803273990\":{\"S3CsvSource\":{\"AdditionalOptions\":{\"EnableSamplePath\":false,\"SamplePath\":\"s3://s3-glue-021026/raw/sales_1.csv\"},\"Escaper\":\"\",\"Exclusions\":[],\"Name\":\"Sales Source\",\"OptimizePerformance\":false,\"OutputSchemas\":[{\"Columns\":[{\"Name\":\"order_id\",\"Type\":\"string\"},{\"Name\":\"order_date\",\"Type\":\"string\"},{\"Name\":\"customer_id\",\"Type\":\"string\"},{\"Name\":\"customer_name\",\"Type\":\"string\"},{\"Name\":\"product_id\",\"Type\":\"string\"},{\"Name\":\"product_name\",\"Type\":\"string\"},{\"Name\":\"category\",\"Type\":\"string\"},{\"Name\":\"region\",\"Type\":\"string\"},{\"Name\":\"quantity\",\"Type\":\"string\"},{\"Name\":\"unit_price\",\"Type\":\"string\"},{\"Name\":\"total_amount\",\"Type\":\"string\"},{\"Name\":\"payment_mode\",\"Type\":\"string\"},{\"Name\":\"discount_pct\",\"Type\":\"string\"},{\"Name\":\"order_status\",\"Type\":\"string\"}]}],\"Paths\":[\"s3://s3-glue-021026/raw/\"],\"QuoteChar\":\"quote\",\"Recurse\":true,\"Separator\":\"comma\",\"WithHeader\":true}},\"node-1770805111791\":{\"Aggregate\":{\"Aggs\":[{\"AggFunc\":\"sum\",\"Column\":[\"total_amount\"]}],\"Groups\":[[\"category\"]],\"Inputs\":[\"node-1770803836346\"],\"Name\":\"Aggregate\"}},\"node-1770805986186\":{\"SelectFromCollection\":{\"Index\":0,\"Inputs\":[\"node-1770805604950\"],\"Name\":\"Select From Collection\"}},\"node-1770806327100\":{\"SelectFromCollection\":{\"Index\":0,\"Inputs\":[\"node-1770805604950\"],\"Name\":\"rowLevelOutcomes\"}},\"node-1770803460076\":{\"DropDuplicates\":{\"Columns\":[],\"Inputs\":[\"node-1770803273990\"],\"Name\":\"Drop Duplicates\"}},\"node-1770805139384\":{\"S3DeltaDirectTarget\":{\"AdditionalOptions\":{},\"AutoDataQuality\":{\"EvaluationContext\":\"EvaluateDataQuality_node1770789428574\",\"IsEnabled\":true},\"Compression\":\"snappy\",\"Format\":\"delta\",\"Inputs\":[\"node-1770806327100\"],\"Name\":\"Aggregate Sink Sales\",\"NumberTargetPartitions\":\"0\",\"PartitionKeys\":[],\"Path\":\"s3://s3-glue-021026/agg_sink/\",\"SchemaChangePolicy\":{\"EnableUpdateCatalog\":false}}},\"node-1770805604950\":{\"EvaluateDataQualityMultiFrame\":{\"AdditionalDataSources\":{},\"AdditionalOptions\":{\"observations.scope\":\"ALL\",\"performanceTuning.caching\":\"CACHE_NOTHING\"},\"Inputs\":[\"node-1770805121014\"],\"Name\":\"Evaluate Data Quality\",\"PublishingOptions\":{\"CloudWatchMetricsEnabled\":true,\"ResultsPublishingEnabled\":true,\"ResultsS3Prefix\":\"\"},\"Ruleset\":\"\\nRules = [\\n   IsComplete \\\"category\\\"\\n]\",\"StopJobOnFailureOptions\":{}}}}",
+  "sourceControlDetails" : {
+    "provider" : "GITHUB",
+    "repository" : "AWS-Glue",
+    "branch" : "feature",
+    "folder" : "demojob"
+  }
+}
